@@ -2,6 +2,19 @@
 <html>
 
 <head>
+    <meta charset="utf-8">
+
+    <!-- ===================================================================== -->
+    <!-- PARTIE 2 & 3 : Chargement des librairies externes (jQuery + DataTables) -->
+    <!-- Note : jQuery DOIT être chargé AVANT DataTables car DataTables en dépend -->
+    <!-- ===================================================================== -->
+    <script type="text/javascript" src="https://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=1BwWk5hVANZwkqTf0ucpF4fpdmoY5J_JJj4kolvrWrSRq9iA18z_rOkGbeVMUKzgpuqrv_ZmF6XAnvS_DJDUyOrfM9wVDC5XOmhKKXv5LX7HlsbRikIsczxxfd-3zb8HBN8-0Sfl-PD6PE06CrzTTe_pVSC-rti447V7y_k4-FFggTJjD2cE8Ez3Amnx_kBGACy3_bke5jItS3gB21I73IRrFd4L_FtE4GAJXB6_zXek6pUKWIAMLCmwhA2giFv3bXst8Fam-4knuhJjC4-gyi5O1I_Kuvst2Jy7P3tcafnij6g2-V_uLhjln7nxIxR2TWm7Ma7wxoVfCmGatwknxg" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://me.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBNFpUazFNVEExTkRjNVlUVmlNV0UxTURBd05qWXlaRFEyTVdSaU16WTVNVEE1TVRSbFlqZzRaV0V5TnpVeE5EVVNDeElIRUxtanhmbm9EQmdCJmZpbGVuYW1lPW1vbnN1cGVydGFibGVhdS12Mi5odG1sJm9waT0xMDMxMzUwNTA"/><script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.min.css">
+
+    <!-- ===================================================================== -->
+    <!-- ANCIEN STYLE CSS (retiré à la fin du labo car DataTables gère son propre style) -->
+    <!--
     <style type="text/css">
         table {
             border-collapse: collapse;
@@ -15,6 +28,7 @@
             cursor: pointer;
         }
     </style>
+    -->
 </head>
 
 <body>
@@ -503,7 +517,177 @@
         </tfoot>
     </table>
 
+    <script>
+        /* =====================================================================
+           PARTIE 1 : JAVASCRIPT PUR (Sélection, bordures et fonctions)
+           - Sélectionne les <tr> avec document.getElementsByTagName
+           - Utilise refreshSelectionText() pour éviter la répétition du texte
+           - Utilise changeStyle() avec 4 paramètres (null = ne pas modifier)
+           (Mis en commentaire pour référence)
+           =====================================================================
 
+        let clickElements = [];
+        let elements = document.getElementsByTagName("tr");
+
+        // Met à jour le texte du <h2> selon le nombre d'éléments sélectionnés
+        function refreshSelectionText(count) {
+            let selectionText = document.getElementById("selection");
+            if (count > 1) {
+                selectionText.innerText = count + " éléments sélectionnés";
+            } else {
+                selectionText.innerText = count + " élément sélectionné";
+            }
+        }
+
+        // Modifie uniquement les styles dont le paramètre n'est pas null
+        function changeStyle(element, backgroundColor, fontWeight, border) {
+            if (backgroundColor !== null) {
+                element.style.backgroundColor = backgroundColor;
+            }
+            if (fontWeight !== null) {
+                element.style.fontWeight = fontWeight;
+            }
+            if (border !== null) {
+                element.style.border = border;
+            }
+        }
+
+        // Boucle sur chaque ligne <tr> pour attacher les 3 événements
+        for (let i = 0; i < elements.length; i++) {
+            let element = elements[i];
+
+            // Clic : ajoute ou retire la ligne du tableau clickElements
+            element.addEventListener("click", function (event) {
+                let target = this;
+                let targetIndex = clickElements.indexOf(target);
+
+                if (targetIndex === -1) {
+                    changeStyle(target, "lightblue", "900", null);
+                    clickElements.push(target);
+                } else {
+                    changeStyle(target, "white", "500", null);
+                    clickElements.splice(targetIndex, 1);
+                }
+                refreshSelectionText(clickElements.length);
+            });
+
+            // Survol : ajoute une bordure gris foncé
+            element.addEventListener("mouseover", function () {
+                changeStyle(this, null, null, "1px solid #888");
+            });
+
+            // Sortie du curseur : retire la bordure
+            element.addEventListener("mouseout", function () {
+                changeStyle(this, null, null, "");
+            });
+        }
+        */
+
+
+        /* =====================================================================
+           PARTIE 2 : JQUERY (Sélecteurs $(), chaînage .on() et fonctions nommées)
+           - Remplace document.getElementsByTagName et addEventListener par jQuery
+           - Utilise des fonctions nommées (onRowClick, onRowMouseOver, onRowMouseOut)
+           (Mis en commentaire pour laisser place à DataTables)
+           =====================================================================
+
+        let clickElements = [];
+
+        function refreshSelectionText(count) {
+            if (count > 1) {
+                $("#selection").text(count + " éléments sélectionnés");
+            } else {
+                $("#selection").text(count + " élément sélectionné");
+            }
+        }
+
+        function changeStyle(element, backgroundColor, fontWeight, border) {
+            if (backgroundColor !== null) {
+                $(element).css("background-color", backgroundColor);
+            }
+            if (fontWeight !== null) {
+                $(element).css("font-weight", fontWeight);
+            }
+            if (border !== null) {
+                $(element).css("border", border);
+            }
+        }
+
+        function onRowClick() {
+            let target = this;
+            let targetIndex = clickElements.indexOf(target);
+
+            if (targetIndex === -1) {
+                changeStyle(target, "lightblue", "900", null);
+                clickElements.push(target);
+            } else {
+                changeStyle(target, "white", "500", null);
+                clickElements.splice(targetIndex, 1);
+            }
+            refreshSelectionText(clickElements.length);
+        }
+
+        function onRowMouseOver() {
+            changeStyle(this, null, null, "1px solid #888");
+        }
+
+        function onRowMouseOut() {
+            changeStyle(this, null, null, "");
+        }
+
+        // Chaînage des méthodes jQuery sur tous les <tr>
+        $("tr")
+            .on("click", onRowClick)
+            .on("mouseover", onRowMouseOver)
+            .on("mouseout", onRowMouseOut);
+        */
+
+
+        /* =====================================================================
+           PARTIE 3 : DATATABLES DE BASE (en anglais, sans sélection de lignes)
+           =====================================================================
+
+        $('table').DataTable();
+        */
+
+
+        // =====================================================================
+        // PARTIE 4 & 5 (VERSION FINALE ACTIVE) :
+        // DataTables + Sélection multiple (délégation) + Traduction française (i18n)
+        // =====================================================================
+
+        // Fonction utilitaire : met à jour le compteur dans le <h2 id="selection">
+        function refreshSelectionText(count) {
+            if (count > 1) {
+                $("#selection").text(count + " éléments sélectionnés");
+            } else {
+                $("#selection").text(count + " élément sélectionné");
+            }
+        }
+
+        // PARTIE 5 (i18n) : Initialisation de DataTables avec les textes en français
+        let table = $('table').DataTable({
+            "language": {
+                "lengthMenu": "Affichage de _MENU_ enregistrements par page",
+                "zeroRecords": "Rien trouvé… Désolé! ",
+                "info": "Affichage de la page _PAGE_ de _PAGES_",
+                "infoEmpty": "Aucun enregistrement disponible ",
+                "infoFiltered": "(filtré à partir d’un maximum de _MAX_ enregistrement)",
+                "search": "Recherche: "
+            }
+        });
+
+        // PARTIE 4 : Délégation d'événement sur 'tbody' pour cibler les 'tr'
+        // Pourquoi sur tbody ? Parce que DataTables ajoute/retire dynamiquement des <tr>
+        // lors de la pagination, du tri ou de la recherche.
+        $('table tbody').on('click', 'tr', function () {
+            // Ajoute la classe 'selected' si absente, ou la retire si déjà présente
+            $(this).toggleClass('selected');
+
+            // Compte toutes les lignes sélectionnées (toutes pages confondues)
+            refreshSelectionText(table.rows('.selected').data().length);
+        });
+    </script>
 
 </body>
 
